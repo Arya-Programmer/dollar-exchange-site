@@ -10,9 +10,8 @@ test("reads each city, and keeps the central bank's rate apart", () => {
   ]);
 });
 
-test("ignores gold posts, 5,000 notes and impossible numbers", () => {
+test("ignores gold posts and impossible numbers", () => {
   assert.deepEqual(readPost("نرخی دۆلار لەسەر 168,750 حساب کراوە\nیەک ئۆنسی زێڕ=4125$\nعەیار 22=1,034,000"), []);
-  assert.deepEqual(readPost("100$=145,950 البصرة خمسات"), []);
   assert.deepEqual(readPost("100$=16,825 هەولێر سوور\n1100$=168,250 هەولێر سوور"), []);
 });
 
@@ -27,4 +26,14 @@ test("current rate survives duplicates, disorder and a typo", () => {
   assert.equal(cities[0].rate, 168300);
   assert.equal(cities[0].change, 300);
   assert.equal(cities[0].history.length, 2);
+});
+
+test("5,000-note prices: real while fresh, otherwise only the gap is known", () => {
+  const both = (id, day, five, usual) => ({ id, time: day * 86_400_000, text: `100$=${five} هەولێر پێنجی\n100$=${usual} هەولێر سوور` });
+  const fresh = summarise([both(1, 1, "168,150", "168,000")]);
+  assert.equal(fresh.cities[0].rate, 168000);
+  assert.equal(fresh.cities[0].five.rate, 168150);
+  const old = summarise([both(1, 1, "168,150", "168,000"), { id: 2, time: 80 * 86_400_000, text: "100$=169,000 هەولێر سوور" }]);
+  assert.equal(old.cities[0].five, null);
+  assert.deepEqual(old.fives, { gap: 150, last: 86_400_000 });
 });
