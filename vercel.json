@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "regions": ["fra1"],
+  "rewrites": [{ "source": "/", "destination": "/api" }],
+  "redirects": [
+    { "source": "/(dashboard|visualizations|pricing|profile)", "destination": "/", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/note.webp", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}
